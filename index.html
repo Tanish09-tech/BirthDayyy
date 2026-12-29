@@ -413,6 +413,22 @@
            ================================================================ -->
       <section class="story-page" id="page-5" data-page="5" aria-labelledby="p5-title">
         <div class="chapter-card chapter-card--finale">
+          <button
+            type="button"
+            class="song-toggle"
+            id="song-toggle-btn"
+            aria-pressed="false"
+            aria-label="Play birthday song"
+            title="Play birthday song"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18V6l11-2v12" />
+              <circle cx="6.5" cy="18" r="2.5" />
+              <circle cx="17.5" cy="16" r="2.5" />
+              <line class="song-toggle__slash" x1="3.5" y1="3.5" x2="20.5" y2="20.5" />
+            </svg>
+          </button>
+
           <div class="chapter-header">
             <span class="chapter-kicker">Chapter 4 • The Finale</span>
             <h1 class="chapter-title" id="p5-title">Happy Birthday, My Favorite Person!</h1>
@@ -631,18 +647,6 @@
               <button type="button" class="btn btn--gold" id="blow-candles-btn">
                 <span aria-hidden="true">🕯️</span>
                 <span>Click to blow out candles &amp; open letter</span>
-              </button>
-              <button
-                type="button"
-                class="song-toggle"
-                id="song-toggle-btn"
-                aria-pressed="false"
-                aria-label="Play birthday song with beat"
-              >
-                <span class="song-eq" aria-hidden="true">
-                  <span></span><span></span><span></span>
-                </span>
-                <span id="song-toggle-label">Play Birthday Song</span>
               </button>
               <button type="button" class="relight-btn" id="relight-btn" hidden>
                 ✨ Relight candles &amp; make another wish

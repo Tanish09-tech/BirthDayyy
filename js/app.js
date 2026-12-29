@@ -68,7 +68,6 @@
   const cakePrompt = document.getElementById("cake-prompt");
   const scrollReveal = document.getElementById("scroll-reveal");
   const songToggleBtn = document.getElementById("song-toggle-btn");
-  const songToggleLabel = document.getElementById("song-toggle-label");
 
   // Helper: create a photo slot with graceful fallback (no broken image icons)
   function createPhotoSlot(src, alt, placeholderLabel, objectPosition) {
@@ -711,13 +710,9 @@
     if (!songToggleBtn) return;
     songToggleBtn.classList.toggle("is-playing", playing);
     songToggleBtn.setAttribute("aria-pressed", String(playing));
-    songToggleBtn.setAttribute(
-      "aria-label",
-      playing ? "Pause birthday song" : "Play birthday song with beat"
-    );
-    if (songToggleLabel) {
-      songToggleLabel.textContent = playing ? "Pause Birthday Song" : "Play Birthday Song";
-    }
+    const label = playing ? "Pause birthday song" : "Play birthday song";
+    songToggleBtn.setAttribute("aria-label", label);
+    songToggleBtn.setAttribute("title", label);
   }
 
   function startBirthdaySong() {
