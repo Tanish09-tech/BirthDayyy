@@ -67,6 +67,8 @@
   const relightBtn = document.getElementById("relight-btn");
   const cakePrompt = document.getElementById("cake-prompt");
   const scrollReveal = document.getElementById("scroll-reveal");
+  const songToggleBtn = document.getElementById("song-toggle-btn");
+  const songToggleLabel = document.getElementById("song-toggle-label");
 
   // Helper: create a photo slot with graceful fallback (no broken image icons)
   function createPhotoSlot(src, alt, placeholderLabel, objectPosition) {
@@ -307,6 +309,11 @@
       envelopeBtn.classList.remove("is-opening");
     }
 
+    // Gently fade out birthday song if leaving Page 5
+    if (nextNum !== 5 && isSongPlaying) {
+      stopBirthdaySong();
+    }
+
     if (prevEl && prevEl !== nextEl) {
       prevEl.classList.add("is-leaving");
     }
@@ -466,6 +473,299 @@
   });
 
   // ========================================================================
+  // PAGE 5: BIRTHDAY SONG WITH SOFT BEAT (Web Audio API — zero external MP3)
+  // ========================================================================
+  let audioCtx = null;
+  let songMasterGain = null;
+  let noiseBuffer = null;
+  let songLoopTimer = null;
+  let isSongPlaying = false;
+
+  const NOTE_FREQ = {
+    C2: 65.41, G2: 98.00, A2: 110.00, Bb2: 116.54, C3: 130.81, F2: 87.31,
+    E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08, C4: 261.63,
+    D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16,
+    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46
+  };
+
+  // Classic "Happy Birthday" melody in F major (beat start, note, duration in beats)
+  const BIRTHDAY_MELODY = [
+    [0.0, "C4", 0.72], [0.75, "C4", 0.24],
+    [1.0, "D4", 0.92], [2.0, "C4", 0.92], [3.0, "F4", 0.92],
+    [4.0, "E4", 1.85], [6.0, "C4", 0.72], [6.75, "C4", 0.24],
+    [7.0, "D4", 0.92], [8.0, "C4", 0.92], [9.0, "G4", 0.92],
+    [10.0, "F4", 1.85], [12.0, "C4", 0.72], [12.75, "C4", 0.24],
+    [13.0, "C5", 0.92], [14.0, "A4", 0.92], [15.0, "F4", 0.92],
+    [16.0, "E4", 0.92], [17.0, "D4", 0.92], [18.0, "Bb4", 0.72], [18.75, "Bb4", 0.24],
+    [19.0, "A4", 0.92], [20.0, "F4", 0.92], [21.0, "G4", 0.92],
+    [22.0, "F4", 2.55]
+  ];
+
+  // Warm bass & chord progression per 3-beat bar (starting at beat 1)
+  const BIRTHDAY_BARS = [
+    { beat: 1,  bass: "F2",  chord: ["F3", "A3", "C4"] },
+    { beat: 4,  bass: "C3",  chord: ["E3", "G3", "C4"] },
+    { beat: 7,  bass: "C3",  chord: ["E3", "G3", "Bb3"] },
+    { beat: 10, bass: "F2",  chord: ["F3", "A3", "C4"] },
+    { beat: 13, bass: "F2",  chord: ["F3", "A3", "C4"] },
+    { beat: 16, bass: "Bb2", chord: ["F3", "Bb3", "D4"] },
+    { beat: 19, bass: "C3",  chord: ["F3", "A3", "C4"] },
+    { beat: 22, bass: "F2",  chord: ["F3", "A3", "C4", "F4"], final: true }
+  ];
+
+  function ensureAudioContext() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!audioCtx) {
+      audioCtx = new AudioContextClass();
+      songMasterGain = audioCtx.createGain();
+      songMasterGain.gain.value = 0.0001;
+      songMasterGain.connect(audioCtx.destination);
+
+      // Short white noise buffer for soft shaker & clap/snap beat
+      const len = audioCtx.sampleRate * 0.25;
+      noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(function () {});
+    }
+    return audioCtx;
+  }
+
+  function playMelodyTone(freq, startTime, duration) {
+    const osc = audioCtx.createOscillator();
+    const overtone = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, startTime);
+    overtone.type = "sine";
+    overtone.frequency.setValueAtTime(freq * 2, startTime);
+
+    const overtoneGain = audioCtx.createGain();
+    overtoneGain.gain.value = 0.22;
+
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(2400, startTime);
+    filter.frequency.exponentialRampToValueAtTime(900, startTime + duration);
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(0.28, startTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.14);
+
+    osc.connect(filter);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(filter);
+    filter.connect(gain);
+    gain.connect(songMasterGain);
+
+    osc.start(startTime);
+    overtone.start(startTime);
+    osc.stop(startTime + duration + 0.16);
+    overtone.stop(startTime + duration + 0.16);
+  }
+
+  function playBassNote(freq, startTime, duration) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(0.24, startTime + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    osc.connect(gain);
+    gain.connect(songMasterGain);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
+  }
+
+  function playChordPluck(notes, startTime, duration, volume) {
+    notes.forEach(function (noteName, idx) {
+      const freq = NOTE_FREQ[noteName];
+      if (!freq) return;
+      const t = startTime + idx * 0.018;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(volume, t + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+
+      osc.connect(gain);
+      gain.connect(songMasterGain);
+      osc.start(t);
+      osc.stop(t + duration + 0.04);
+    });
+  }
+
+  function playKick(startTime, intensity) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(132, startTime);
+    osc.frequency.exponentialRampToValueAtTime(44, startTime + 0.12);
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(intensity, startTime + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.18);
+
+    osc.connect(gain);
+    gain.connect(songMasterGain);
+    osc.start(startTime);
+    osc.stop(startTime + 0.2);
+  }
+
+  function playSoftSnap(startTime, volume) {
+    if (!noiseBuffer) return;
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1950, startTime);
+    filter.Q.setValueAtTime(1.6, startTime);
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(volume, startTime + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.09);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(songMasterGain);
+    src.start(startTime);
+    src.stop(startTime + 0.11);
+  }
+
+  function playShaker(startTime, volume) {
+    if (!noiseBuffer) return;
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "highpass";
+    filter.frequency.setValueAtTime(5200, startTime);
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(volume, startTime + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.048);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(songMasterGain);
+    src.start(startTime);
+    src.stop(startTime + 0.06);
+  }
+
+  function scheduleBirthdayPhrase() {
+    if (!isSongPlaying || !audioCtx) return;
+    const bpm = 114;
+    const beatDur = 60 / bpm;
+    const start = audioCtx.currentTime + 0.08;
+    const totalBeats = 26;
+
+    // 1. Melody
+    BIRTHDAY_MELODY.forEach(function (entry) {
+      const freq = NOTE_FREQ[entry[1]];
+      if (!freq) return;
+      playMelodyTone(freq, start + entry[0] * beatDur, entry[2] * beatDur);
+    });
+
+    // 2. Bass, chords & rhythmic waltz beat
+    BIRTHDAY_BARS.forEach(function (bar) {
+      const t = start + bar.beat * beatDur;
+      // Beat 1: warm kick + bass + chord swell
+      playKick(t, bar.final ? 0.36 : 0.42);
+      playBassNote(NOTE_FREQ[bar.bass], t, bar.final ? 2.4 * beatDur : 1.8 * beatDur);
+      playChordPluck(bar.chord, t, bar.final ? 2.7 * beatDur : 1.2 * beatDur, bar.final ? 0.09 : 0.055);
+
+      if (!bar.final) {
+        // Beat 2: crisp soft snap + light off-beat shaker
+        playSoftSnap(t + 1.0 * beatDur, 0.14);
+        playChordPluck(bar.chord, t + 1.0 * beatDur, 0.55 * beatDur, 0.042);
+        playShaker(t + 1.5 * beatDur, 0.055);
+
+        // Beat 3: snap + soft kick pickup into next bar
+        playSoftSnap(t + 2.0 * beatDur, 0.12);
+        playChordPluck(bar.chord, t + 2.0 * beatDur, 0.5 * beatDur, 0.038);
+        playKick(t + 2.5 * beatDur, 0.16);
+        playShaker(t + 2.5 * beatDur, 0.045);
+      } else {
+        // Final sparkling bell chime arpeggio
+        playChordPluck(["A4", "C5", "F5"], t + 0.35 * beatDur, 2.2 * beatDur, 0.07);
+      }
+    });
+
+    songLoopTimer = window.setTimeout(scheduleBirthdayPhrase, totalBeats * beatDur * 1000);
+  }
+
+  function updateSongButtonUI(playing) {
+    if (!songToggleBtn) return;
+    songToggleBtn.classList.toggle("is-playing", playing);
+    songToggleBtn.setAttribute("aria-pressed", String(playing));
+    songToggleBtn.setAttribute(
+      "aria-label",
+      playing ? "Pause birthday song" : "Play birthday song with beat"
+    );
+    if (songToggleLabel) {
+      songToggleLabel.textContent = playing ? "Pause Birthday Song" : "Play Birthday Song";
+    }
+  }
+
+  function startBirthdaySong() {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    if (isSongPlaying) return;
+
+    isSongPlaying = true;
+    updateSongButtonUI(true);
+
+    const now = ctx.currentTime;
+    songMasterGain.gain.cancelScheduledValues(now);
+    songMasterGain.gain.setValueAtTime(Math.max(songMasterGain.gain.value, 0.0001), now);
+    songMasterGain.gain.linearRampToValueAtTime(0.68, now + 0.25);
+
+    scheduleBirthdayPhrase();
+  }
+
+  function stopBirthdaySong() {
+    isSongPlaying = false;
+    updateSongButtonUI(false);
+
+    if (songLoopTimer) {
+      window.clearTimeout(songLoopTimer);
+      songLoopTimer = null;
+    }
+
+    if (audioCtx && songMasterGain) {
+      const now = audioCtx.currentTime;
+      songMasterGain.gain.cancelScheduledValues(now);
+      songMasterGain.gain.setValueAtTime(Math.max(songMasterGain.gain.value, 0.0001), now);
+      songMasterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+    }
+  }
+
+  function toggleBirthdaySong() {
+    if (isSongPlaying) {
+      stopBirthdaySong();
+    } else {
+      startBirthdaySong();
+    }
+  }
+
+  if (songToggleBtn) {
+    songToggleBtn.addEventListener("click", toggleBirthdaySong);
+  }
+
+  // ========================================================================
   // PAGE 5: INTERACTIVE CAKE, CONFETTI BURST & LETTER REVEAL
   // ========================================================================
   function blowOutCandles() {
@@ -479,6 +779,7 @@
     relightBtn.hidden = false;
 
     launchConfettiBurst();
+    startBirthdaySong();
 
     // Gently unfurl the ornate scroll letter
     window.setTimeout(function () {
