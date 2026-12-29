@@ -472,56 +472,121 @@
   });
 
   // ========================================================================
-  // PAGE 5: BIRTHDAY SONG WITH SOFT BEAT (Web Audio API — zero external MP3)
+  // PAGE 5: DREAMY RHODES & KALIMBA BIRTHDAY BEAT (Web Audio API)
+  // Supports optional custom MP3 via config.music.customAudio
   // ========================================================================
   let audioCtx = null;
   let songMasterGain = null;
+  let songDryBus = null;
+  let songReverbBus = null;
+  let songDelayBus = null;
   let noiseBuffer = null;
   let songLoopTimer = null;
+  let customAudioEl = null;
   let isSongPlaying = false;
 
   const NOTE_FREQ = {
-    C2: 65.41, G2: 98.00, A2: 110.00, Bb2: 116.54, C3: 130.81, F2: 87.31,
-    E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08, C4: 261.63,
-    D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16,
-    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46
+    C2: 65.41, F2: 87.31, G2: 98.00, A2: 110.00, Bb2: 116.54, C3: 130.81,
+    D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08,
+    B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00,
+    A4: 440.00, Bb4: 466.16, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46,
+    A5: 880.00, C6: 1046.50
   };
 
-  // Classic "Happy Birthday" melody in F major (beat start, note, duration in beats)
+  // Sweet, expressive "Happy Birthday" melody in F major (beat, note, dur, vel)
   const BIRTHDAY_MELODY = [
-    [0.0, "C4", 0.72], [0.75, "C4", 0.24],
-    [1.0, "D4", 0.92], [2.0, "C4", 0.92], [3.0, "F4", 0.92],
-    [4.0, "E4", 1.85], [6.0, "C4", 0.72], [6.75, "C4", 0.24],
-    [7.0, "D4", 0.92], [8.0, "C4", 0.92], [9.0, "G4", 0.92],
-    [10.0, "F4", 1.85], [12.0, "C4", 0.72], [12.75, "C4", 0.24],
-    [13.0, "C5", 0.92], [14.0, "A4", 0.92], [15.0, "F4", 0.92],
-    [16.0, "E4", 0.92], [17.0, "D4", 0.92], [18.0, "Bb4", 0.72], [18.75, "Bb4", 0.24],
-    [19.0, "A4", 0.92], [20.0, "F4", 0.92], [21.0, "G4", 0.92],
-    [22.0, "F4", 2.55]
+    [0.0, "C4", 0.72, 0.78], [0.75, "C4", 0.24, 0.65],
+    [1.0, "D4", 0.96, 0.92], [2.0, "C4", 0.96, 0.84], [3.0, "F4", 0.96, 0.98],
+    [4.0, "E4", 1.90, 0.88], [6.0, "C4", 0.72, 0.74], [6.75, "C4", 0.24, 0.64],
+    [7.0, "D4", 0.96, 0.92], [8.0, "C4", 0.96, 0.84], [9.0, "G4", 0.96, 1.00],
+    [10.0, "F4", 1.90, 0.90], [12.0, "C4", 0.72, 0.78], [12.75, "C4", 0.24, 0.70],
+    [13.0, "C5", 0.96, 1.00], [14.0, "A4", 0.96, 0.90], [15.0, "F4", 0.96, 0.88],
+    [16.0, "E4", 0.96, 0.86], [17.0, "D4", 0.96, 0.88], [18.0, "Bb4", 0.72, 0.95], [18.75, "Bb4", 0.24, 0.82],
+    [19.0, "A4", 0.96, 0.96], [20.0, "F4", 0.96, 0.88], [21.0, "G4", 0.96, 0.94],
+    [22.0, "F4", 2.95, 1.00]
   ];
 
-  // Warm bass & chord progression per 3-beat bar (starting at beat 1)
+  // Lush romantic jazz-pop voicings (Fmaj7 - Cmaj9 - C9 - Fmaj7 - Fmaj7 - Bbmaj7 - Gm9/C9 - Fmaj7)
   const BIRTHDAY_BARS = [
-    { beat: 1,  bass: "F2",  chord: ["F3", "A3", "C4"] },
-    { beat: 4,  bass: "C3",  chord: ["E3", "G3", "C4"] },
-    { beat: 7,  bass: "C3",  chord: ["E3", "G3", "Bb3"] },
-    { beat: 10, bass: "F2",  chord: ["F3", "A3", "C4"] },
-    { beat: 13, bass: "F2",  chord: ["F3", "A3", "C4"] },
-    { beat: 16, bass: "Bb2", chord: ["F3", "Bb3", "D4"] },
-    { beat: 19, bass: "C3",  chord: ["F3", "A3", "C4"] },
-    { beat: 22, bass: "F2",  chord: ["F3", "A3", "C4", "F4"], final: true }
+    { beat: 1,  bass: "F2",  chord: ["F3", "A3", "C4", "E4"], shimmer: "A5" },
+    { beat: 4,  bass: "C3",  chord: ["E3", "G3", "B3", "D4"], shimmer: "G4" },
+    { beat: 7,  bass: "C3",  chord: ["E3", "G3", "Bb3", "D4"], shimmer: "C5" },
+    { beat: 10, bass: "F2",  chord: ["F3", "A3", "C4", "E4"], shimmer: "A4" },
+    { beat: 13, bass: "F2",  chord: ["F3", "A3", "C4", "E4"], shimmer: "F5" },
+    { beat: 16, bass: "Bb2", chord: ["F3", "A3", "Bb3", "D4"], shimmer: "D5" },
+    { beat: 19, bass: "C3",  chord: ["F3", "G3", "A3", "C4"], shimmer: "E5" },
+    { beat: 22, bass: "F2",  chord: ["F3", "A3", "C4", "E4", "F4"], final: true }
   ];
+
+  function createVelvetReverb(ctx, seconds) {
+    const rate = ctx.sampleRate;
+    const length = Math.floor(rate * seconds);
+    const impulse = ctx.createBuffer(2, length, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      let prev = 0;
+      for (let i = 0; i < length; i++) {
+        const decay = Math.pow(1 - i / length, 2.7);
+        const white = (Math.random() * 2 - 1) * decay;
+        // One-pole low-pass for silky, warm hall tail (zero metallic harshness)
+        prev = prev * 0.72 + white * 0.28;
+        data[i] = prev * 0.85;
+      }
+    }
+    const convolver = ctx.createConvolver();
+    convolver.buffer = impulse;
+    return convolver;
+  }
 
   function ensureAudioContext() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return null;
     if (!audioCtx) {
       audioCtx = new AudioContextClass();
+
       songMasterGain = audioCtx.createGain();
       songMasterGain.gain.value = 0.0001;
       songMasterGain.connect(audioCtx.destination);
 
-      // Short white noise buffer for soft shaker & clap/snap beat
+      // Gentle master warmth filter + soft compressor glue
+      const glue = audioCtx.createDynamicsCompressor();
+      glue.threshold.value = -16;
+      glue.knee.value = 18;
+      glue.ratio.value = 3;
+      glue.attack.value = 0.01;
+      glue.release.value = 0.18;
+      glue.connect(songMasterGain);
+
+      songDryBus = audioCtx.createGain();
+      songDryBus.gain.value = 0.88;
+      songDryBus.connect(glue);
+
+      // Lush stereo velvet reverb send
+      const reverb = createVelvetReverb(audioCtx, 2.3);
+      songReverbBus = audioCtx.createGain();
+      songReverbBus.gain.value = 0.36;
+      songReverbBus.connect(reverb);
+      reverb.connect(glue);
+
+      // Warm dreamy dotted-eighth echo send
+      const delay = audioCtx.createDelay(1.0);
+      delay.delayTime.value = 0.41;
+      const delayFilter = audioCtx.createBiquadFilter();
+      delayFilter.type = "lowpass";
+      delayFilter.frequency.value = 1850;
+      const delayFeedback = audioCtx.createGain();
+      delayFeedback.gain.value = 0.24;
+      songDelayBus = audioCtx.createGain();
+      songDelayBus.gain.value = 0.16;
+
+      songDelayBus.connect(delay);
+      delay.connect(delayFilter);
+      delayFilter.connect(delayFeedback);
+      delayFeedback.connect(delay);
+      delayFilter.connect(songReverbBus);
+      delayFilter.connect(glue);
+
+      // White noise buffer for crisp brushed shaker / snap
       const len = audioCtx.sampleRate * 0.25;
       noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
       const data = noiseBuffer.getChannelData(0);
@@ -535,113 +600,167 @@
     return audioCtx;
   }
 
-  function playMelodyTone(freq, startTime, duration) {
-    const osc = audioCtx.createOscillator();
-    const overtone = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+  // Dreamy kalimba / celeste melody voice
+  function playKalimbaNote(freq, startTime, duration, velocity) {
+    const body = audioCtx.createOscillator();
+    const tine = audioCtx.createOscillator();
+    const env = audioCtx.createGain();
+    const tineGain = audioCtx.createGain();
     const filter = audioCtx.createBiquadFilter();
 
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, startTime);
-    overtone.type = "sine";
-    overtone.frequency.setValueAtTime(freq * 2, startTime);
+    body.type = "sine";
+    body.frequency.setValueAtTime(freq, startTime);
 
-    const overtoneGain = audioCtx.createGain();
-    overtoneGain.gain.value = 0.22;
+    tine.type = "triangle";
+    tine.frequency.setValueAtTime(freq * 2, startTime);
+    tineGain.gain.setValueAtTime(0.16 * velocity, startTime);
+    tineGain.gain.exponentialRampToValueAtTime(0.001, startTime + Math.min(duration * 0.55, 0.28));
 
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(2400, startTime);
-    filter.frequency.exponentialRampToValueAtTime(900, startTime + duration);
+    filter.frequency.setValueAtTime(2800, startTime);
+    filter.frequency.exponentialRampToValueAtTime(1100, startTime + duration + 0.2);
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(0.32 * velocity, startTime + 0.012);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.34);
+
+    body.connect(filter);
+    tine.connect(tineGain);
+    tineGain.connect(filter);
+    filter.connect(env);
+    env.connect(songDryBus);
+    env.connect(songReverbBus);
+    env.connect(songDelayBus);
+
+    body.start(startTime);
+    tine.start(startTime);
+    body.stop(startTime + duration + 0.38);
+    tine.stop(startTime + duration + 0.38);
+  }
+
+  // Warm slightly detuned Rhodes electric piano chords
+  function playRhodesChord(notes, startTime, duration, volume, strum) {
+    notes.forEach(function (noteName, idx) {
+      const freq = NOTE_FREQ[noteName];
+      if (!freq) return;
+      const t = startTime + idx * (strum || 0.028);
+
+      const oscA = audioCtx.createOscillator();
+      const oscB = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      oscA.type = "sine";
+      oscB.type = "triangle";
+      oscA.frequency.setValueAtTime(freq, t);
+      oscB.frequency.setValueAtTime(freq, t);
+      oscB.detune.setValueAtTime(idx % 2 === 0 ? 4.5 : -4.5, t);
+
+      const mixB = audioCtx.createGain();
+      mixB.gain.value = 0.14;
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1350, t);
+      filter.frequency.exponentialRampToValueAtTime(520, t + duration);
+
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(volume, t + 0.038);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration + 0.16);
+
+      oscA.connect(filter);
+      oscB.connect(mixB);
+      mixB.connect(filter);
+      filter.connect(gain);
+      gain.connect(songDryBus);
+      gain.connect(songReverbBus);
+
+      oscA.start(t);
+      oscB.start(t);
+      oscA.stop(t + duration + 0.2);
+      oscB.stop(t + duration + 0.2);
+    });
+  }
+
+  // Subtle music-box sparkle chime
+  function playSparkleChime(noteName, startTime, volume) {
+    const freq = NOTE_FREQ[noteName];
+    if (!freq) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, startTime);
 
     gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(0.28, startTime + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.14);
+    gain.gain.linearRampToValueAtTime(volume, startTime + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.9);
 
-    osc.connect(filter);
-    overtone.connect(overtoneGain);
-    overtoneGain.connect(filter);
-    filter.connect(gain);
-    gain.connect(songMasterGain);
-
+    osc.connect(gain);
+    gain.connect(songReverbBus);
+    gain.connect(songDelayBus);
     osc.start(startTime);
-    overtone.start(startTime);
-    osc.stop(startTime + duration + 0.16);
-    overtone.stop(startTime + duration + 0.16);
+    osc.stop(startTime + 0.95);
   }
 
   function playBassNote(freq, startTime, duration) {
     const osc = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
     const gain = audioCtx.createGain();
-    osc.type = "sine";
+    osc.type = "triangle";
     osc.frequency.setValueAtTime(freq, startTime);
 
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(240, startTime);
+
     gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(0.24, startTime + 0.025);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    gain.gain.linearRampToValueAtTime(0.30, startTime + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.12);
 
-    osc.connect(gain);
-    gain.connect(songMasterGain);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(songDryBus);
     osc.start(startTime);
-    osc.stop(startTime + duration + 0.05);
+    osc.stop(startTime + duration + 0.16);
   }
 
-  function playChordPluck(notes, startTime, duration, volume) {
-    notes.forEach(function (noteName, idx) {
-      const freq = NOTE_FREQ[noteName];
-      if (!freq) return;
-      const t = startTime + idx * 0.018;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, t);
-
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(volume, t + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-
-      osc.connect(gain);
-      gain.connect(songMasterGain);
-      osc.start(t);
-      osc.stop(t + duration + 0.04);
-    });
-  }
-
+  // Cozy warm lo-fi kick drum
   function playKick(startTime, intensity) {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(132, startTime);
-    osc.frequency.exponentialRampToValueAtTime(44, startTime + 0.12);
+    osc.frequency.setValueAtTime(118, startTime);
+    osc.frequency.exponentialRampToValueAtTime(42, startTime + 0.13);
 
     gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(intensity, startTime + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.18);
+    gain.gain.linearRampToValueAtTime(intensity, startTime + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.22);
 
     osc.connect(gain);
-    gain.connect(songMasterGain);
+    gain.connect(songDryBus);
     osc.start(startTime);
-    osc.stop(startTime + 0.2);
+    osc.stop(startTime + 0.24);
   }
 
+  // Warm rim / finger-snap
   function playSoftSnap(startTime, volume) {
     if (!noiseBuffer) return;
     const src = audioCtx.createBufferSource();
     src.buffer = noiseBuffer;
     const filter = audioCtx.createBiquadFilter();
     filter.type = "bandpass";
-    filter.frequency.setValueAtTime(1950, startTime);
-    filter.Q.setValueAtTime(1.6, startTime);
+    filter.frequency.setValueAtTime(1650, startTime);
+    filter.Q.setValueAtTime(1.2, startTime);
 
     const gain = audioCtx.createGain();
     gain.gain.setValueAtTime(0.0001, startTime);
     gain.gain.linearRampToValueAtTime(volume, startTime + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.09);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.11);
 
     src.connect(filter);
     filter.connect(gain);
-    gain.connect(songMasterGain);
+    gain.connect(songDryBus);
+    gain.connect(songReverbBus);
     src.start(startTime);
-    src.stop(startTime + 0.11);
+    src.stop(startTime + 0.13);
   }
 
   function playShaker(startTime, volume) {
@@ -650,56 +769,62 @@
     src.buffer = noiseBuffer;
     const filter = audioCtx.createBiquadFilter();
     filter.type = "highpass";
-    filter.frequency.setValueAtTime(5200, startTime);
+    filter.frequency.setValueAtTime(5600, startTime);
 
     const gain = audioCtx.createGain();
     gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(volume, startTime + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.048);
+    gain.gain.linearRampToValueAtTime(volume, startTime + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.055);
 
     src.connect(filter);
     filter.connect(gain);
-    gain.connect(songMasterGain);
+    gain.connect(songDryBus);
     src.start(startTime);
-    src.stop(startTime + 0.06);
+    src.stop(startTime + 0.07);
   }
 
   function scheduleBirthdayPhrase() {
     if (!isSongPlaying || !audioCtx) return;
-    const bpm = 114;
+    const bpm = 108;
     const beatDur = 60 / bpm;
     const start = audioCtx.currentTime + 0.08;
     const totalBeats = 26;
 
-    // 1. Melody
+    // 1. Kalimba / celeste melody
     BIRTHDAY_MELODY.forEach(function (entry) {
       const freq = NOTE_FREQ[entry[1]];
       if (!freq) return;
-      playMelodyTone(freq, start + entry[0] * beatDur, entry[2] * beatDur);
+      playKalimbaNote(freq, start + entry[0] * beatDur, entry[2] * beatDur, entry[3]);
     });
 
-    // 2. Bass, chords & rhythmic waltz beat
-    BIRTHDAY_BARS.forEach(function (bar) {
+    // 2. Lush Rhodes chords, bass & swaying lo-fi beat
+    BIRTHDAY_BARS.forEach(function (bar, barIdx) {
       const t = start + bar.beat * beatDur;
-      // Beat 1: warm kick + bass + chord swell
-      playKick(t, bar.final ? 0.36 : 0.42);
-      playBassNote(NOTE_FREQ[bar.bass], t, bar.final ? 2.4 * beatDur : 1.8 * beatDur);
-      playChordPluck(bar.chord, t, bar.final ? 2.7 * beatDur : 1.2 * beatDur, bar.final ? 0.09 : 0.055);
+      // Beat 1: warm sub kick + bass + gentle strummed Rhodes chord
+      playKick(t, bar.final ? 0.34 : 0.42);
+      playBassNote(NOTE_FREQ[bar.bass], t, bar.final ? 2.6 * beatDur : 2.1 * beatDur);
+      playRhodesChord(bar.chord, t, bar.final ? 3.2 * beatDur : 2.0 * beatDur, bar.final ? 0.095 : 0.078, 0.03);
 
       if (!bar.final) {
-        // Beat 2: crisp soft snap + light off-beat shaker
-        playSoftSnap(t + 1.0 * beatDur, 0.14);
-        playChordPluck(bar.chord, t + 1.0 * beatDur, 0.55 * beatDur, 0.042);
-        playShaker(t + 1.5 * beatDur, 0.055);
+        // Gentle brushed shaker groove
+        playShaker(t + 0.5 * beatDur, 0.035);
+        playSoftSnap(t + 1.0 * beatDur, 0.13);
+        playShaker(t + 1.5 * beatDur, 0.048);
+        playSoftSnap(t + 2.0 * beatDur, 0.10);
+        playRhodesChord(bar.chord, t + 2.0 * beatDur, 0.72 * beatDur, 0.038, 0.015);
+        playShaker(t + 2.5 * beatDur, 0.042);
 
-        // Beat 3: snap + soft kick pickup into next bar
-        playSoftSnap(t + 2.0 * beatDur, 0.12);
-        playChordPluck(bar.chord, t + 2.0 * beatDur, 0.5 * beatDur, 0.038);
-        playKick(t + 2.5 * beatDur, 0.16);
-        playShaker(t + 2.5 * beatDur, 0.045);
+        if (barIdx % 2 === 1) {
+          playKick(t + 2.5 * beatDur, 0.17);
+        }
+        if (bar.shimmer) {
+          playSparkleChime(bar.shimmer, t + 1.5 * beatDur, 0.038);
+        }
       } else {
-        // Final sparkling bell chime arpeggio
-        playChordPluck(["A4", "C5", "F5"], t + 0.35 * beatDur, 2.2 * beatDur, 0.07);
+        // Dreamy ascending harp/celeste sparkle finale
+        ["A4", "C5", "E5", "F5", "A5", "C6"].forEach(function (n, i) {
+          playSparkleChime(n, t + (0.28 + i * 0.14) * beatDur, 0.055);
+        });
       }
     });
 
@@ -716,6 +841,22 @@
   }
 
   function startBirthdaySong() {
+    const customUrl = config.music && config.music.customAudio ? config.music.customAudio.trim() : "";
+    if (customUrl) {
+      if (!customAudioEl) {
+        customAudioEl = new Audio(customUrl);
+        customAudioEl.loop = true;
+        customAudioEl.volume = 0.72;
+      }
+      isSongPlaying = true;
+      updateSongButtonUI(true);
+      customAudioEl.play().catch(function () {
+        isSongPlaying = false;
+        updateSongButtonUI(false);
+      });
+      return;
+    }
+
     const ctx = ensureAudioContext();
     if (!ctx) return;
     if (isSongPlaying) return;
@@ -726,7 +867,7 @@
     const now = ctx.currentTime;
     songMasterGain.gain.cancelScheduledValues(now);
     songMasterGain.gain.setValueAtTime(Math.max(songMasterGain.gain.value, 0.0001), now);
-    songMasterGain.gain.linearRampToValueAtTime(0.68, now + 0.25);
+    songMasterGain.gain.linearRampToValueAtTime(0.76, now + 0.3);
 
     scheduleBirthdayPhrase();
   }
@@ -734,6 +875,10 @@
   function stopBirthdaySong() {
     isSongPlaying = false;
     updateSongButtonUI(false);
+
+    if (customAudioEl) {
+      customAudioEl.pause();
+    }
 
     if (songLoopTimer) {
       window.clearTimeout(songLoopTimer);
@@ -744,7 +889,7 @@
       const now = audioCtx.currentTime;
       songMasterGain.gain.cancelScheduledValues(now);
       songMasterGain.gain.setValueAtTime(Math.max(songMasterGain.gain.value, 0.0001), now);
-      songMasterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+      songMasterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
     }
   }
 

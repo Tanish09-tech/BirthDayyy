@@ -146,6 +146,16 @@ window.BIRTHDAY_CONFIG = {
   ],
 
   // ------------------------------------------------------------------------
+  // PAGE 5: BIRTHDAY SONG (optional custom MP3)
+  // Leave customAudio blank ("") to use the built-in dreamy Rhodes birthday
+  // beat, or drop an MP3 in assets/audio/ and set its path here (e.g.
+  // "assets/audio/birthday-song.mp3").
+  // ------------------------------------------------------------------------
+  music: {
+    customAudio: ""
+  },
+
+  // ------------------------------------------------------------------------
   // PAGE 5: BIRTHDAY LETTER
   // ------------------------------------------------------------------------
   letter: {
