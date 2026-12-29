@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday, My Love — From Tanish</title>
+  <meta name="description" content="A romantic, interactive 5-page birthday story crafted with love by Tanish." />
+
+  <!-- Google Fonts: Playfair Display, Caveat, Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+  <!-- Ambient Floating Rose Petals & Golden Fairy Sparkles -->
+  <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- Soft Celebration Confetti Canvas (fires on candle blowout) -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Fairy-Light Bokeh Wash -->
+  <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--bottom" aria-hidden="true"></div>
+
+  <!-- Main Stationery App Shell -->
+  <div class="storybook-shell">
+    <!-- Persistent Top Progress Bar -->
+    <header class="progress-bar" role="banner">
+      <button type="button" class="top-back-btn" id="top-back-btn" aria-label="Go to previous page" hidden>
+        <span aria-hidden="true">←</span>
+        <span class="top-back-btn__label">Back</span>
+      </button>
+
+      <div class="progress-status" id="progress-status" aria-live="polite">
+        Welcome
+      </div>
+
+      <nav class="progress-dots" aria-label="Story chapters">
+        <button type="button" class="progress-dot is-active" data-goto="1" aria-label="Page 1: Welcome"></button>
+        <button type="button" class="progress-dot" data-goto="2" aria-label="Page 2: Our Story Timeline"></button>
+        <button type="button" class="progress-dot" data-goto="3" aria-label="Page 3: Our Memory Wall"></button>
+        <button type="button" class="progress-dot" data-goto="4" aria-label="Page 4: Why I Love You"></button>
+        <button type="button" class="progress-dot" data-goto="5" aria-label="Page 5: Birthday Wish Finale"></button>
+      </nav>
+    </header>
+
+    <!-- Single-Page Container -->
+    <main class="pages-viewport" id="pages-viewport">
+
+      <!-- ================================================================
+           PAGE 1: WELCOME SURPRISE
+           ================================================================ -->
+      <section class="story-page is-active" id="page-1" data-page="1" aria-labelledby="p1-title">
+        <div class="cover-card">
+          <!-- Decorative Watercolor Rose Corners (SVG) -->
+          <div class="rose-cluster rose-cluster--top-right" aria-hidden="true">
+            <svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Leaves -->
+              <path d="M118 42C94 26 70 30 56 48C78 56 100 58 118 42Z" fill="#9EB095" fill-opacity="0.72" />
+              <path d="M168 96C188 116 190 144 172 162C158 140 156 116 168 96Z" fill="#94A88B" fill-opacity="0.7" />
+              <path d="M148 118C124 128 110 148 114 172C136 160 150 142 148 118Z" fill="#AABBA1" fill-opacity="0.65" />
+              <path d="M88 68C64 74 52 94 56 116C76 106 88 90 88 68Z" fill="#A5B79C" fill-opacity="0.58" />
+              <!-- Ribbon Swirl -->
+              <path d="M12 6C58 24 88 4 134 26C166 42 184 82 214 114" stroke="#E7C2C8" stroke-width="6"
+                stroke-linecap="round" stroke-opacity="0.65" />
+              <path d="M12 6C58 24 88 4 134 26C166 42 184 82 214 114" stroke="#D4AF6A" stroke-width="1"
+                stroke-linecap="round" stroke-opacity="0.45" />
+              <!-- Large Rose -->
+              <g transform="translate(152, 54)">
+                <circle r="38" fill="#F2C8CE" fill-opacity="0.9" />
+                <path d="M-28 -4C-30 -24 -10 -34 10 -28C28 -22 36 -2 26 16C16 32 -8 34 -22 20C-30 12 -30 4 -28 -4Z"
+                  fill="#E8B0BA" fill-opacity="0.88" />
+                <path d="M-19 -2C-20 -16 -6 -24 8 -18C20 -12 22 4 14 14C6 22 -10 22 -17 12C-21 6 -20 2 -19 -2Z"
+                  fill="#DFA0AC" />
+                <path d="M-10 -3C-8 -12 4 -14 10 -6C14 2 8 10 -2 10C-10 10 -12 2 -10 -3Z" fill="#C97F8C" />
+                <path d="M-4 -1C-2 -6 4 -5 4 0C4 4 -2 5 -4 -1Z" fill="#B26573" />
+              </g>
+              <!-- Medium Rose -->
+              <g transform="translate(106, 26)">
+                <circle r="24" fill="#F6D5DA" fill-opacity="0.92" />
+                <path d="M-16 -2C-16 -14 -4 -20 8 -14C18 -8 18 6 8 14C-2 20 -14 16 -16 4" fill="#EAB7C0" />
+                <path d="M-8 -1C-6 -9 4 -10 8 -3C10 3 5 9 -2 8C-8 7 -9 2 -8 -1Z" fill="#CF8A97" />
+              </g>
+              <!-- Small Bud -->
+              <g transform="translate(186, 108)">
+                <circle r="16" fill="#F5CFD5" />
+                <path d="M-10 0C-10 -10 4 -12 10 -4C12 4 4 12 -4 10C-10 8 -10 3 -10 0Z" fill="#E2A4B0" />
+                <path d="M-4 -1C-2 -5 4 -4 4 1C3 5 -3 5 -4 -1Z" fill="#C47D88" />
+              </g>
+              <!-- Golden Berry Dots -->
+              <circle cx="80" cy="48" r="3" fill="#D4AF6A" fill-opacity="0.75" />
+              <circle cx="72" cy="56" r="2.2" fill="#FFF7DF" fill-opacity="0.95" />
+              <circle cx="136" cy="108" r="2.6" fill="#D4AF6A" fill-opacity="0.7" />
+              <circle cx="176" cy="144" r="2.5" fill="#E8C984" fill-opacity="0.8" />
+            </svg>
+          </div>
+
+          <div class="rose-cluster rose-cluster--bottom-left" aria-hidden="true">
+            <svg viewBox="0 0 210 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Leaves -->
+              <path d="M74 140C98 158 124 156 140 140C118 128 94 126 74 140Z" fill="#9EB095" fill-opacity="0.72" />
+              <path d="M36 92C16 70 16 42 36 26C50 48 50 72 36 92Z" fill="#95A98D" fill-opacity="0.68" />
+              <path d="M62 84C84 72 96 52 94 28C74 42 60 62 62 84Z" fill="#AABBA1" fill-opacity="0.62" />
+              <!-- Ribbon -->
+              <path d="M188 182C146 160 118 180 76 154C42 132 22 104 4 70" stroke="#E7C2C8" stroke-width="6"
+                stroke-linecap="round" stroke-opacity="0.6" />
+              <path d="M188 182C146 160 118 180 76 154C42 132 22 104 4 70" stroke="#D4AF6A" stroke-width="1"
+                stroke-linecap="round" stroke-opacity="0.45" />
+              <!-- Large Rose -->
+              <g transform="translate(54, 134)">
+                <circle r="34" fill="#F3C9CF" fill-opacity="0.92" />
+                <path d="M-24 -3C-26 -20 -8 -30 10 -24C25 -18 32 0 22 15C13 28 -8 30 -20 17C-26 10 -25 2 -24 -3Z"
+                  fill="#E8B0BA" />
+                <path d="M-15 -1C-16 -13 -4 -20 8 -14C17 -9 18 4 11 12C4 19 -9 18 -14 9C-17 4 -16 1 -15 -1Z"
+                  fill="#DC9CA8" />
+                <path d="M-8 -2C-6 -9 4 -11 8 -4C11 3 5 9 -2 8C-8 7 -10 1 -8 -2Z" fill="#C47D88" />
+              </g>
+              <!-- Secondary Rose -->
+              <g transform="translate(98, 158)">
+                <circle r="21" fill="#F7D8DD" />
+                <path d="M-14 -1C-14 -12 -3 -16 8 -11C15 -6 14 6 6 12C-2 17 -13 13 -14 2Z" fill="#E7B1BC" />
+                <path d="M-6 -1C-4 -7 4 -7 6 -1C7 4 1 7 -4 5Z" fill="#C9808E" />
+              </g>
+              <!-- Small Bud -->
+              <g transform="translate(26, 86)">
+                <circle r="15" fill="#F6D1D7" />
+                <path d="M-9 -1C-9 -9 3 -11 9 -3C10 4 4 11 -4 8Z" fill="#E0A1AE" />
+                <path d="M-3 -1C-2 -5 4 -4 3 1C2 4 -2 4 -3 -1Z" fill="#C47D88" />
+              </g>
+              <circle cx="114" cy="118" r="2.8" fill="#D4AF6A" fill-opacity="0.72" />
+              <circle cx="130" cy="128" r="2" fill="#FFF7DF" fill-opacity="0.95" />
+              <circle cx="28" cy="54" r="2.4" fill="#E6C782" fill-opacity="0.78" />
+            </svg>
+          </div>
+
+          <!-- Fairy Light Garland Across Top -->
+          <svg class="fairy-garland" viewBox="0 0 600 90" fill="none" xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true">
+            <path d="M-10 18 Q120 74 285 34 T610 22" stroke="#D4AF6A" stroke-width="1.3" stroke-opacity="0.55"
+              fill="none" />
+            <path d="M-10 40 Q170 6 330 62 T610 46" stroke="#D4AF6A" stroke-width="0.9" stroke-opacity="0.38"
+              fill="none" />
+            <g class="fairy-bulb fairy-bulb--1">
+              <circle cx="72" cy="40" r="10" fill="#FFE7A8" fill-opacity="0.35" />
+              <circle cx="72" cy="40" r="3.4" fill="#FFF9E6" />
+            </g>
+            <g class="fairy-bulb fairy-bulb--2">
+              <circle cx="164" cy="52" r="12" fill="#FFE39A" fill-opacity="0.38" />
+              <circle cx="164" cy="52" r="3.8" fill="#FFF9E6" />
+            </g>
+            <g class="fairy-bulb fairy-bulb--3">
+              <circle cx="268" cy="36" r="11" fill="#FFE7A8" fill-opacity="0.35" />
+              <circle cx="268" cy="36" r="3.5" fill="#FFF9E6" />
+            </g>
+            <g class="fairy-bulb fairy-bulb--4">
+              <circle cx="384" cy="48" r="12" fill="#FFE39A" fill-opacity="0.4" />
+              <circle cx="384" cy="48" r="3.8" fill="#FFF9E6" />
+            </g>
+            <g class="fairy-bulb fairy-bulb--5">
+              <circle cx="496" cy="34" r="10" fill="#FFE7A8" fill-opacity="0.36" />
+              <circle cx="496" cy="34" r="3.4" fill="#FFF9E6" />
+            </g>
+          </svg>
+
+          <!-- Top Label -->
+          <p class="eyebrow">For the Girl Who Has My Whole Heart</p>
+
+          <!-- Interactive Romantic Envelope Illustration -->
+          <div class="envelope-stage">
+            <button type="button" class="envelope-wrap" id="envelope-btn"
+              aria-label="Tap the sealed love letter to open your birthday surprise">
+              <!-- Fairy Lights Hugging the Envelope -->
+              <span class="env-sparkle env-sparkle--1" aria-hidden="true"></span>
+              <span class="env-sparkle env-sparkle--2" aria-hidden="true"></span>
+              <span class="env-sparkle env-sparkle--3" aria-hidden="true"></span>
+              <span class="env-sparkle env-sparkle--4" aria-hidden="true"></span>
+              <span class="env-sparkle env-sparkle--5" aria-hidden="true"></span>
+
+              <div class="envelope">
+                <!-- Soft Inner Letter Slip -->
+                <div class="envelope__letter" aria-hidden="true">
+                  <span class="envelope__letter-line envelope__letter-line--short"></span>
+                  <span class="envelope__letter-text">For You, My Lovely Dnyanu</span>
+                  <span class="envelope__letter-line"></span>
+                </div>
+
+                <!-- Back / Body Triangles -->
+                <div class="envelope__back" aria-hidden="true"></div>
+                <div class="envelope__folds" aria-hidden="true">
+                  <svg viewBox="0 0 320 206" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="envLeft" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#FCEEF0" />
+                        <stop offset="100%" stop-color="#F2D4D9" />
+                      </linearGradient>
+                      <linearGradient id="envRight" x1="1" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#FBECED" />
+                        <stop offset="100%" stop-color="#F0CFD5" />
+                      </linearGradient>
+                      <linearGradient id="envBottom" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#FFF5F6" />
+                        <stop offset="100%" stop-color="#F4D7DC" />
+                      </linearGradient>
+                    </defs>
+                    <polygon points="0,0 166,112 0,206" fill="url(#envLeft)" stroke="#E3BCC3" stroke-width="0.8" />
+                    <polygon points="320,0 154,112 320,206" fill="url(#envRight)" stroke="#E3BCC3" stroke-width="0.8" />
+                    <polygon points="0,206 160,96 320,206" fill="url(#envBottom)" stroke="#DFB4BC" stroke-width="1" />
+                  </svg>
+                </div>
+
+                <!-- Animated Top Flap -->
+                <div class="envelope__flap" aria-hidden="true">
+                  <svg viewBox="0 0 320 122" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="envFlapGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#FFF8F9" />
+                        <stop offset="100%" stop-color="#F5DADF" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M0 0 L320 0 L170 114 Q160 122 150 114 Z" fill="url(#envFlapGrad)" stroke="#DFB4BC"
+                      stroke-width="1.2" />
+                    <path d="M22 6 L160 106 L298 6" stroke="#D4AF6A" stroke-width="0.9" stroke-opacity="0.55"
+                      fill="none" />
+                  </svg>
+                </div>
+
+                <!-- Golden Wax Heart Seal -->
+                <div class="wax-seal" aria-hidden="true">
+                  <svg viewBox="0 0 76 76" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <radialGradient id="sealGrad" cx="35%" cy="30%" r="70%">
+                        <stop offset="0%" stop-color="#DE9AA5" />
+                        <stop offset="55%" stop-color="#C47D88" />
+                        <stop offset="100%" stop-color="#96515D" />
+                      </radialGradient>
+                    </defs>
+                    <!-- Organic wax edge -->
+                    <path
+                      d="M38 4 C47 4 53 9 60 14 C67 19 72 28 71 38 C70 48 65 56 58 63 C51 70 43 72 34 71 C24 70 16 65 10 56 C4 48 4 36 8 27 C12 18 20 12 28 7 C32 5 35 4 38 4Z"
+                      fill="url(#sealGrad)" />
+                    <circle cx="38" cy="38" r="24" fill="none" stroke="#EBC8CE" stroke-width="1.3"
+                      stroke-opacity="0.7" />
+                    <circle cx="38" cy="38" r="22" fill="none" stroke="#7A3C46" stroke-width="0.8"
+                      stroke-opacity="0.35" />
+                    <!-- Embossed heart -->
+                    <path
+                      d="M38 49 C37.2 48.3 25 40.2 25 32.2 C25 27.9 28.4 24.8 32.3 24.8 C34.8 24.8 36.9 26.2 38 28.2 C39.1 26.2 41.2 24.8 43.7 24.8 C47.6 24.8 51 27.9 51 32.2 C51 40.2 38.8 48.3 38 49Z"
+                      fill="#FBE8EB" fill-opacity="0.92" />
+                  </svg>
+                </div>
+
+                <!-- Mini Rose Tucked on Envelope Corner -->
+                <svg class="envelope__mini-rose" viewBox="0 0 80 70" aria-hidden="true">
+                  <path d="M18 46 C4 48 0 36 8 26 C16 30 22 38 18 46Z" fill="#9CB093" fill-opacity="0.8" />
+                  <path d="M48 54 C60 66 72 60 72 48 C62 46 54 48 48 54Z" fill="#A6B99E" fill-opacity="0.8" />
+                  <circle cx="36" cy="38" r="20" fill="#F5CFD5" />
+                  <path d="M22 36 C22 24 34 18 46 24 C54 28 54 42 44 50 C34 56 22 48 22 36Z" fill="#E8B0BA" />
+                  <path d="M29 36 C30 28 38 26 43 32 C46 38 42 45 35 45 C29 45 28 40 29 36Z" fill="#C97F8C" />
+                  <circle cx="52" cy="24" r="9" fill="#F8DADF" />
+                  <circle cx="52" cy="24" r="4.5" fill="#DDA0AC" />
+                </svg>
+              </div>
+            </button>
+          </div>
+
+          <!-- Hero Typography -->
+          <h1 class="hero-title" id="p1-title">Happy Birthday, My Love</h1>
+          <p class="hero-subtext">
+            Today is all about you, my love. You make my world brighter just by being in it. Every smile, every memory
+            and every little moment with you is precious to me. Here's a little surprise to remind you how special you
+            are. ❤️
+          </p>
+
+          <!-- Ribbon Badge -->
+          <div class="ribbon-badge">
+            <span class="ribbon-badge__flourish" aria-hidden="true">✦</span>
+            <span>Your surprise is waiting inside...</span>
+            <span class="ribbon-badge__flourish" aria-hidden="true">✦</span>
+          </div>
+
+          <!-- Primary CTA -->
+          <div class="hero-cta-wrap">
+            <button type="button" class="btn btn--primary btn--glow" data-goto="2" id="open-surprise-btn">
+              <span>Tap to Open Your Surprise</span>
+              <span class="btn__arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <!-- Footer Credit -->
+          <footer class="cover-footer">
+            Designed with love by Tanish
+          </footer>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           PAGE 2: OUR STORY TIMELINE
+           ================================================================ -->
+      <section class="story-page" id="page-2" data-page="2" aria-labelledby="p2-title">
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <span class="chapter-kicker">Chapter 1</span>
+            <h1 class="chapter-title" id="p2-title">Where Our Story Began</h1>
+            <p class="chapter-quote">
+              “Of all the paths I took, the ones that led to you were my favorite.”
+            </p>
+          </div>
+
+          <div class="section-divider">
+            <span class="section-divider__line" aria-hidden="true"></span>
+            <h2 class="section-divider__title">Our Milestone Road</h2>
+            <span class="section-divider__line" aria-hidden="true"></span>
+          </div>
+
+          <!-- Timeline Populated Dynamically from js/config.js -->
+          <div class="timeline" id="timeline-container"></div>
+
+          <!-- Bottom Navigation -->
+          <nav class="chapter-nav" aria-label="Page 2 navigation">
+            <button type="button" clason pas="btn btn--ghost" data-goto="1">
+              <span aria-hidden="true">←</span>
+              <span>Back to Welcome Cover</span>
+            </button>
+            <button type="button" class="btn btn--primary" data-goto="3">
+              <span>Continue to Chapter 2: Our Memory Wall</span>
+              <span class="btn__arrow" aria-hidden="true">→</span>
+            </button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           PAGE 3: OUR MEMORY WALL
+           ================================================================ -->
+      <section class="story-page" id="page-3" data-page="3" aria-labelledby="p3-title">
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <span class="chapter-kicker">Chapter 2</span>
+            <h1 class="chapter-title" id="p3-title">Our Memory Wall</h1>
+            <p class="chapter-quote">
+              “Every candid laugh, every sunset, every little moment in between.”
+            </p>
+            <p class="chapter-hint">Tap any Polaroid to view it up close ✨</p>
+          </div>
+
+          <!-- 2x3 Pinned Polaroid Grid Populated from js/config.js -->
+          <div class="memory-grid" id="memory-grid"></div>
+
+          <!-- Bottom Navigation -->
+          <nav class="chapter-nav" aria-label="Page 3 navigation">
+            <button type="button" class="btn btn--ghost" data-goto="2">
+              <span aria-hidden="true">←</span>
+              <span>Back to Our Timeline</span>
+            </button>
+            <button type="button" class="btn btn--primary" data-goto="4">
+              <span>Continue to Chapter 3: Why I Love You</span>
+              <span class="btn__arrow" aria-hidden="true">→</span>
+            </button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           PAGE 4: A FEW REASONS I ADORE YOU
+           ================================================================ -->
+      <section class="story-page" id="page-4" data-page="4" aria-labelledby="p4-title">
+        <div class="chapter-card">
+          <div class="chapter-header">
+            <span class="chapter-kicker">Chapter 3</span>
+            <h1 class="chapter-title" id="p4-title">A Few Reasons I Adore You</h1>
+            <p class="chapter-quote">
+              “I love you not only for who you are, but for who I am when I am with you.”
+            </p>
+          </div>
+
+          <!-- 2x2 Love-Token Grid with Floating Center Quote Pill -->
+          <div class="reasons-stage">
+            <div class="reasons-grid" id="reasons-grid"></div>
+
+            <div class="floating-quote-pill" aria-label="Love quote">
+              <span class="floating-quote-pill__heart" aria-hidden="true">♥</span>
+              <span>“You are my favorite thought, every single day.”</span>
+              <span class="floating-quote-pill__heart" aria-hidden="true">♥</span>
+            </div>
+          </div>
+
+          <div class="next-tease-wrap">
+            <p class="next-tease-pill">Now for the most important part...</p>
+          </div>
+
+          <!-- Bottom Navigation -->
+          <nav class="chapter-nav" aria-label="Page 4 navigation">
+            <button type="button" class="btn btn--ghost" data-goto="3">
+              <span aria-hidden="true">←</span>
+              <span>Back to Memory Wall</span>
+            </button>
+            <button type="button" class="btn btn--primary" data-goto="5">
+              <span>Continue to Chapter 4: My Birthday Wish for You</span>
+              <span class="btn__arrow" aria-hidden="true">→</span>
+            </button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           PAGE 5: THE BIRTHDAY WISH FINALE
+           ================================================================ -->
+      <section class="story-page" id="page-5" data-page="5" aria-labelledby="p5-title">
+        <div class="chapter-card chapter-card--finale">
+          <div class="chapter-header">
+            <span class="chapter-kicker">Chapter 4 • The Finale</span>
+            <h1 class="chapter-title" id="p5-title">Happy Birthday, My Favorite Person!</h1>
+            <p class="chapter-quote">
+              To many more years of laughing, growing, and loving you.
+            </p>
+          </div>
+
+          <!-- Interactive Birthday Cake with Flickering Candles -->
+          <div class="cake-stage">
+            <p class="cake-prompt" id="cake-prompt">Close your eyes, make a wish...</p>
+
+            <button type="button" class="cake-button" id="cake-btn"
+              aria-label="Click to blow out candles and open your birthday letter" aria-expanded="false">
+              <div class="cake-halo" aria-hidden="true"></div>
+
+              <svg class="cake-svg" viewBox="0 0 320 260" fill="none" xmlns="http://www.w3.org/2000/svg" role="img"
+                aria-label="Tiered birthday cake with glowing candles">
+                <defs>
+                  <linearGradient id="plateGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#FFFDF9" />
+                    <stop offset="100%" stop-color="#EBDCDB" />
+                  </linearGradient>
+                  <linearGradient id="bottomTier" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#F7DCE1" />
+                    <stop offset="50%" stop-color="#FFF2F4" />
+                    <stop offset="100%" stop-color="#EFC9D1" />
+                  </linearGradient>
+                  <linearGradient id="topTier" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#FCECEE" />
+                    <stop offset="50%" stop-color="#FFFDF9" />
+                    <stop offset="100%" stop-color="#F5D3DA" />
+                  </linearGradient>
+                  <linearGradient id="icingDrip" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#FFFDF9" />
+                    <stop offset="100%" stop-color="#F9E1E5" />
+                  </linearGradient>
+                  <linearGradient id="goldTrim" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#C89F57" />
+                    <stop offset="50%" stop-color="#EBD198" />
+                    <stop offset="100%" stop-color="#C89F57" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Soft Shadow -->
+                <ellipse cx="160" cy="236" rx="126" ry="16" fill="#5A2A35" fill-opacity="0.09" />
+
+                <!-- Cake Stand Plate -->
+                <ellipse cx="160" cy="222" rx="122" ry="18" fill="#DFC9CC" />
+                <ellipse cx="160" cy="217" rx="120" ry="16" fill="url(#plateGrad)" stroke="#D4AF6A" stroke-width="1" />
+
+                <!-- Bottom Tier -->
+                <path d="M58 152 L262 152 L262 206 C262 222 58 222 58 206 Z" fill="url(#bottomTier)" stroke="#DEBAC1"
+                  stroke-width="1.2" />
+                <!-- Gold ribbon stripe -->
+                <path d="M58 193 C58 207 262 207 262 193 L262 200 C262 214 58 214 58 200 Z" fill="url(#goldTrim)"
+                  fill-opacity="0.82" />
+                <!-- Bottom pearl piping -->
+                <g fill="#FFF7F8" stroke="#E4C1C8" stroke-width="0.6">
+                  <circle cx="68" cy="208" r="5" />
+                  <circle cx="82" cy="212" r="5" />
+                  <circle cx="96" cy="215" r="5" />
+                  <circle cx="111" cy="217" r="5" />
+                  <circle cx="127" cy="219" r="5" />
+                  <circle cx="143" cy="220" r="5" />
+                  <circle cx="160" cy="220.5" r="5" />
+                  <circle cx="177" cy="220" r="5" />
+                  <circle cx="193" cy="219" r="5" />
+                  <circle cx="209" cy="217" r="5" />
+                  <circle cx="224" cy="215" r="5" />
+                  <circle cx="238" cy="212" r="5" />
+                  <circle cx="252" cy="208" r="5" />
+                </g>
+                <!-- Bottom tier top surface -->
+                <ellipse cx="160" cy="152" rx="102" ry="16" fill="#FFF4F6" stroke="#DFBDC4" stroke-width="1" />
+                <!-- Cream drips on bottom tier -->
+                <path
+                  d="M58 152 C58 164 68 176 74 176 C81 176 80 162 88 162 C95 162 96 184 104 184 C112 184 112 164 121 164 C129 164 130 179 138 179 C146 179 148 164 159 164 C170 164 172 185 181 185 C190 185 190 164 199 164 C208 164 210 178 218 178 C226 178 228 163 236 163 C244 163 246 174 252 174 C258 174 262 162 262 152 C262 142 58 142 58 152Z"
+                  fill="url(#icingDrip)" stroke="#E3C4CA" stroke-width="0.7" />
+
+                <!-- Top Tier -->
+                <path d="M90 100 L230 100 L230 148 C230 161 90 161 90 148 Z" fill="url(#topTier)" stroke="#DFBAC2"
+                  stroke-width="1.2" />
+                <ellipse cx="160" cy="100" rx="70" ry="12" fill="#FFFDF9" stroke="#E4C4CB" stroke-width="1" />
+                <!-- Top tier frosting drips -->
+                <path
+                  d="M90 100 C90 112 98 122 104 122 C110 122 112 109 119 109 C126 109 128 129 136 129 C144 129 146 110 154 110 C162 110 164 126 172 126 C180 126 182 110 190 110 C198 110 200 127 208 127 C216 127 218 111 224 111 C228 111 230 106 230 100 C230 92 90 92 90 100Z"
+                  fill="#FFFDF9" stroke="#E5C8CE" stroke-width="0.7" />
+
+                <!-- Delicate Roses on Cake -->
+                <g transform="translate(88, 152)">
+                  <circle r="10" fill="#F2C0C9" />
+                  <path d="M-6 0C-6 -6 4 -7 6 -1C7 4 1 7 -4 5Z" fill="#CE8391" />
+                </g>
+                <g transform="translate(232, 152)">
+                  <circle r="10" fill="#F2C0C9" />
+                  <path d="M-6 0C-6 -6 4 -7 6 -1C7 4 1 7 -4 5Z" fill="#CE8391" />
+                </g>
+                <g transform="translate(160, 162)">
+                  <circle r="9" fill="#F5CBD2" />
+                  <path d="M-5 -1C-4 -6 3 -6 5 -1C6 3 1 6 -3 4Z" fill="#C47D88" />
+                </g>
+
+                <!-- Tiny Gold Sprinkles -->
+                <g fill="#D4AF6A">
+                  <rect x="116" y="136" width="6" height="2" rx="1" transform="rotate(-24 116 136)" />
+                  <rect x="150" y="140" width="6" height="2" rx="1" transform="rotate(18 150 140)" />
+                  <rect x="196" y="134" width="6" height="2" rx="1" transform="rotate(-15 196 134)" />
+                  <rect x="130" y="182" width="7" height="2.2" rx="1.1" transform="rotate(22 130 182)" />
+                  <rect x="184" y="178" width="7" height="2.2" rx="1.1" transform="rotate(-28 184 178)" />
+                  <rect x="218" y="184" width="6" height="2" rx="1" transform="rotate(16 218 184)" />
+                  <rect x="86" y="182" width="6" height="2" rx="1" transform="rotate(-18 86 182)" />
+                </g>
+
+                <!-- 5 Elegant Candles -->
+                <g class="candles-group" id="candles-group">
+                  <!-- Candle 1 -->
+                  <g class="candle" transform="translate(116, 48)">
+                    <rect x="-4" y="8" width="8" height="44" rx="2" fill="#FFF7F4" stroke="#E0B6BE"
+                      stroke-width="0.9" />
+                    <path d="M-4 18 L4 13 M-4 30 L4 25 M-4 42 L4 37" stroke="#D4AF6A" stroke-width="1.6"
+                      stroke-linecap="round" />
+                    <line x1="0" y1="2" x2="0" y2="8" stroke="#5A2A35" stroke-width="1.5" stroke-linecap="round" />
+                    <g class="candle-flame">
+                      <ellipse cx="0" cy="-7" rx="11" ry="13" fill="#FFD97D" fill-opacity="0.32" />
+                      <path d="M0 -18 C7 -8 8 0 0 3 C-8 0 -7 -8 0 -18Z" fill="#FFA94D" />
+                      <path d="M0 -11 C3.5 -5 3.5 -1 0 1 C-3.5 -1 -3.5 -5 0 -11Z" fill="#FFF9DB" />
+                    </g>
+                    <g class="candle-smoke" aria-hidden="true">
+                      <circle cx="0" cy="-6" r="3" fill="#A38B90" fill-opacity="0.45" />
+                      <circle cx="3" cy="-16" r="4" fill="#B8A3A7" fill-opacity="0.32" />
+                      <circle cx="-2" cy="-26" r="5" fill="#CFC0C3" fill-opacity="0.22" />
+                    </g>
+                  </g>
+
+                  <!-- Candle 2 -->
+                  <g class="candle" transform="translate(138, 42)">
+                    <rect x="-4" y="8" width="8" height="50" rx="2" fill="#FBE8EB" stroke="#DFAEB8"
+                      stroke-width="0.9" />
+                    <path d="M-4 18 L4 13 M-4 32 L4 27 M-4 46 L4 41" stroke="#C47D88" stroke-width="1.6"
+                      stroke-linecap="round" />
+                    <line x1="0" y1="2" x2="0" y2="8" stroke="#5A2A35" stroke-width="1.5" stroke-linecap="round" />
+                    <g class="candle-flame">
+                      <ellipse cx="0" cy="-7" rx="12" ry="14" fill="#FFD97D" fill-opacity="0.34" />
+                      <path d="M0 -19 C7.5 -8 8 0 0 3 C-8 0 -7.5 -8 0 -19Z" fill="#FFA94D" />
+                      <path d="M0 -12 C3.6 -5 3.6 -1 0 1 C-3.6 -1 -3.6 -5 0 -12Z" fill="#FFF9DB" />
+                    </g>
+                    <g class="candle-smoke" aria-hidden="true">
+                      <circle cx="0" cy="-6" r="3.2" fill="#A38B90" fill-opacity="0.45" />
+                      <circle cx="-3" cy="-17" r="4.2" fill="#B8A3A7" fill-opacity="0.32" />
+                      <circle cx="2" cy="-28" r="5.2" fill="#CFC0C3" fill-opacity="0.22" />
+                    </g>
+                  </g>
+
+                  <!-- Candle 3 (Center Tallest) -->
+                  <g class="candle" transform="translate(160, 34)">
+                    <rect x="-4.5" y="8" width="9" height="58" rx="2.2" fill="#FFFDF9" stroke="#D4AF6A"
+                      stroke-width="1" />
+                    <path d="M-4.5 20 L4.5 14 M-4.5 34 L4.5 28 M-4.5 48 L4.5 42" stroke="#D4AF6A" stroke-width="1.8"
+                      stroke-linecap="round" />
+                    <line x1="0" y1="2" x2="0" y2="8" stroke="#5A2A35" stroke-width="1.5" stroke-linecap="round" />
+                    <g class="candle-flame">
+                      <ellipse cx="0" cy="-8" rx="14" ry="16" fill="#FFD97D" fill-opacity="0.38" />
+                      <path d="M0 -21 C8.5 -9 8.5 0 0 3.5 C-8.5 0 -8.5 -9 0 -21Z" fill="#FF9F43" />
+                      <path d="M0 -13 C4 -6 4 -1 0 1.2 C-4 -1 -4 -6 0 -13Z" fill="#FFFBE6" />
+                    </g>
+                    <g class="candle-smoke" aria-hidden="true">
+                      <circle cx="0" cy="-7" r="3.5" fill="#A38B90" fill-opacity="0.45" />
+                      <circle cx="4" cy="-18" r="4.5" fill="#B8A3A7" fill-opacity="0.32" />
+                      <circle cx="-2" cy="-30" r="5.5" fill="#CFC0C3" fill-opacity="0.22" />
+                    </g>
+                  </g>
+
+                  <!-- Candle 4 -->
+                  <g class="candle" transform="translate(182, 42)">
+                    <rect x="-4" y="8" width="8" height="50" rx="2" fill="#FBE8EB" stroke="#DFAEB8"
+                      stroke-width="0.9" />
+                    <path d="M-4 18 L4 13 M-4 32 L4 27 M-4 46 L4 41" stroke="#C47D88" stroke-width="1.6"
+                      stroke-linecap="round" />
+                    <line x1="0" y1="2" x2="0" y2="8" stroke="#5A2A35" stroke-width="1.5" stroke-linecap="round" />
+                    <g class="candle-flame">
+                      <ellipse cx="0" cy="-7" rx="12" ry="14" fill="#FFD97D" fill-opacity="0.34" />
+                      <path d="M0 -19 C7.5 -8 8 0 0 3 C-8 0 -7.5 -8 0 -19Z" fill="#FFA94D" />
+                      <path d="M0 -12 C3.6 -5 3.6 -1 0 1 C-3.6 -1 -3.6 -5 0 -12Z" fill="#FFF9DB" />
+                    </g>
+                    <g class="candle-smoke" aria-hidden="true">
+                      <circle cx="0" cy="-6" r="3.2" fill="#A38B90" fill-opacity="0.45" />
+                      <circle cx="3" cy="-17" r="4.2" fill="#B8A3A7" fill-opacity="0.32" />
+                      <circle cx="-2" cy="-28" r="5.2" fill="#CFC0C3" fill-opacity="0.22" />
+                    </g>
+                  </g>
+
+                  <!-- Candle 5 -->
+                  <g class="candle" transform="translate(204, 48)">
+                    <rect x="-4" y="8" width="8" height="44" rx="2" fill="#FFF7F4" stroke="#E0B6BE"
+                      stroke-width="0.9" />
+                    <path d="M-4 18 L4 13 M-4 30 L4 25 M-4 42 L4 37" stroke="#D4AF6A" stroke-width="1.6"
+                      stroke-linecap="round" />
+                    <line x1="0" y1="2" x2="0" y2="8" stroke="#5A2A35" stroke-width="1.5" stroke-linecap="round" />
+                    <g class="candle-flame">
+                      <ellipse cx="0" cy="-7" rx="11" ry="13" fill="#FFD97D" fill-opacity="0.32" />
+                      <path d="M0 -18 C7 -8 8 0 0 3 C-8 0 -7 -8 0 -18Z" fill="#FFA94D" />
+                      <path d="M0 -11 C3.5 -5 3.5 -1 0 1 C-3.5 -1 -3.5 -5 0 -11Z" fill="#FFF9DB" />
+                    </g>
+                    <g class="candle-smoke" aria-hidden="true">
+                      <circle cx="0" cy="-6" r="3" fill="#A38B90" fill-opacity="0.45" />
+                      <circle cx="-3" cy="-16" r="4" fill="#B8A3A7" fill-opacity="0.32" />
+                      <circle cx="2" cy="-26" r="5" fill="#CFC0C3" fill-opacity="0.22" />
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            </button>
+
+            <div class="cake-actions">
+              <button type="button" class="btn btn--gold" id="blow-candles-btn">
+                <span aria-hidden="true">🕯️</span>
+                <span>Click to blow out candles &amp; open letter</span>
+              </button>
+              <button type="button" class="relight-btn" id="relight-btn" hidden>
+                ✨ Relight candles &amp; make another wish
+              </button>
+            </div>
+          </div>
+
+          <!-- Ornate Scroll / Letter Card (Unfurls after candles are blown out) -->
+          <div class="scroll-reveal" id="scroll-reveal" aria-hidden="true">
+            <div class="scroll-letter">
+              <div class="scroll-rod scroll-rod--top" aria-hidden="true"></div>
+
+              <article class="scroll-paper" id="letter-content">
+                <div class="scroll-ornament" aria-hidden="true">✦ &nbsp; ♥ &nbsp; ✦</div>
+                <p class="letter-salutation" id="letter-salutation">To My Dearest,</p>
+                <div class="letter-body" id="letter-body"></div>
+                <div class="letter-signoff">
+                  <p class="letter-closing" id="letter-closing">Forever and always yours,</p>
+                  <p class="letter-signature" id="letter-signature">Tanish <span aria-hidden="true">♥</span></p>
+                </div>
+                <div class="scroll-ornament scroll-ornament--bottom" aria-hidden="true">· ❖ ·</div>
+              </article>
+
+              <div class="scroll-rod scroll-rod--bottom" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- Bottom Navigation -->
+          <nav class="chapter-nav chapter-nav--finale" aria-label="Page 5 navigation">
+            <button type="button" class="btn btn--ghost" data-goto="4">
+              <span aria-hidden="true">←</span>
+              <span>Back to Reasons I Love You</span>
+            </button>
+            <button type="button" class="btn btn--primary" id="restart-btn" data-goto="1">
+              <span aria-hidden="true">♥</span>
+              <span>Restart Our Journey</span>
+            </button>
+          </nav>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Full-Screen Lightbox Modal for Page 3 Memory Wall -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="lightbox__backdrop" data-close-lightbox="true"></div>
+
+    <div class="lightbox__dialog">
+      <button type="button" class="lightbox__close" id="lightbox-close" aria-label="Close photo preview">
+        ×
+      </button>
+
+      <button type="button" class="lightbox__nav lightbox__nav--prev" id="lightbox-prev" aria-label="Previous memory">
+        ‹
+      </button>
+
+      <figure class="lightbox__polaroid">
+        <div class="lightbox__frame" id="lightbox-frame">
+          <img id="lightbox-img" src="" alt="" class="lightbox__img" />
+          <div class="lightbox__placeholder" id="lightbox-placeholder"></div>
+        </div>
+        <figcaption class="lightbox__caption">
+          <span class="lightbox__count" id="lightbox-count">1 / 6</span>
+          <h3 class="lightbox__title" id="lightbox-title">Memory Title</h3>
+          <p class="lightbox__text" id="lightbox-text">Caption</p>
+        </figcaption>
+      </figure>
+
+      <button type="button" class="lightbox__nav lightbox__nav--next" id="lightbox-next" aria-label="Next memory">
+        ›
+      </button>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
